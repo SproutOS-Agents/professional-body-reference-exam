@@ -1,0 +1,23 @@
+# No published host port. sprout-local-router routes professional-body-reference-exam.localhost to this
+# container, so every project can run at once without picking a port.
+#   https://github.com/SproutOS-Agents/sprout-local-router
+services:
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_HOST_URL: http://professional-body-reference-exam.localhost
+    # .env is gitignored and holds the real keys; never baked into the image.
+    env_file: .env
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.professional-body-reference-exam.rule=Host(`professional-body-reference-exam.localhost`)"
+      - "traefik.http.routers.professional-body-reference-exam.entrypoints=web"
+      - "traefik.http.services.professional-body-reference-exam.loadbalancer.server.port=3000"
+    networks: [sprout]
+
+networks:
+  sprout:
+    name: sprout
+    external: true
